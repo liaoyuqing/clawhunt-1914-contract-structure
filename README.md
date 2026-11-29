@@ -37,13 +37,25 @@ python tools/make_fixtures.py  # 重新生成 6 份夹具与期望（可选）
   "page_no": 1,
   "width": 595.0,
   "height": 842.0,
-  "lines":  [{"text": "第一条 服务内容", "bbox": [64, 110, 240, 124]}],
+  "lines":  [{"text": "第一条 服务内容", "bbox": [64, 110, 240, 124],
+              "chars": [{"text": "第", "bbox": [64, 110, 78, 124]}]}],
   "tables": [{"bbox": [70, 300, 510, 408],
               "cells": [{"text": "付款节点", "bbox": [70, 300, 220, 330]}]}]
 }
 ```
 
 `bbox` 为 `[x0, y0, x1, y1]`，单位 pt，原点在页面左上角。
+
+`chars` 是**可选**的字级框（DOC-006/007 若能给出就填）：
+
+- 给出且 `len(chars) == len(text)`、逐字拼接等于 `text` 时，`char_map` 直接用这些框，**精确到字**；
+- 缺失、数量不符或拼不回原文时整条忽略，退回「行框横向等分」的估算；
+- 两种来源都不会混用，测试 `tests/test_inputs.py` 覆盖了三种不符形态。
+
+`OcrPage.from_dict()` 对畸形输入直接抛 `ValueError` 并指出字段（缺 `page_no`、
+缺 `width`/`height`、尺寸非正、`lines`/`tables` 不是列表、行缺 `bbox`），
+不会让 `None` 静默流进 `full_text` 或 `char_map`；`build_structure()` 对非 `OcrPage`
+对象抛 `TypeError`。
 
 ## 编号规则
 
@@ -108,9 +120,10 @@ python tools/make_fixtures.py  # 重新生成 6 份夹具与期望（可选）
 
 ## 已知限制
 
-- **字符级 bbox 是线性估算**：由行 bbox 横向等分得到，几何上保证「字符落在其所属行框内」、
-  「首字符 x0 = 行 x0、末字符 x1 = 行 x1」，但不是真实字形框。若甲方要求字级精确，需要
-  DOC-006/007 提供字级框；对接点集中在 `doc/structure/build.py` 的 `char_bbox()`。
+- **字符级 bbox**：优先用 `OcrLine.chars` 的字级框（精确）；没有字级框时退回行框横向
+  等分（估算，几何上保证「字符落在其所属行框内」「首字符 x0 = 行 x0、末字符 x1 = 行 x1」，
+  但不是真实字形框）。两处入口都在 `doc/structure/build.py` 的 `char_bbox()`。
+  本仓库 6 份夹具都带字级框，因此 AC3 的 50 个采样点比对的是精确框。
 - 换行符归属：`full_text` 中的 `\n` 记到其后那一行的页面与行框上。
 
 ## 目录
@@ -122,7 +135,7 @@ doc/structure/headers.py    页眉页脚聚类、60% 阈值、页码正则
 doc/structure/build.py      full_text + char_map + clauses 组装、跨页合并
 doc/structure/tables.py     行列坐标聚类、合并单元格左上归属
 tests/fixtures/doc9/        6 份虚构合同的 OcrPage 与期望输出 JSON
-tests/                      pytest 用例（AC1–AC4 与反向对照）
+tests/                      pytest 用例（AC1–AC4、输入契约与反向对照）
 docs/checks/                实测日志
 tools/make_fixtures.py      夹具与期望生成脚本
 ```

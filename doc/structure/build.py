@@ -82,9 +82,17 @@ class Layout:
 
 
 def char_bbox(line: OcrLine, index: int, count: int) -> BBox:
-    """Uniform horizontal split of a line box; a declared estimate (README)."""
+    """Box of one character.
+
+    When the OCR stage supplied a full list of glyph boxes for the line they are
+    used verbatim (exact mapping). Otherwise the line box is split uniformly and
+    the result is a declared estimate (README, known limitation).
+    """
     if count <= 0:
         return line.bbox
+    glyphs = line.glyph_boxes()
+    if glyphs is not None:
+        return glyphs[index]
     step = line.bbox.width / count
     return BBox(line.bbox.x0 + step * index, line.bbox.y0,
                 line.bbox.x0 + step * (index + 1), line.bbox.y1)
@@ -218,6 +226,13 @@ def build_structure(pages: Sequence,
     pages = list(pages)
     if not pages:
         return ContractStructure(full_text="", char_map=[], clauses=[], tables=[])
+    for page in pages:
+        if not hasattr(page, "lines") or not hasattr(page, "page_no"):
+            raise TypeError("build_structure expects OcrPage objects, got %r"
+                            % (type(page).__name__,))
+        if float(page.height) <= 0:
+            raise ValueError("page %r has a non-positive height"
+                             % (page.page_no,))
 
     boxes = table_boxes(pages)
     hf = strip_header_footer(pages, options, exclude_pages=boxes)

@@ -55,6 +55,38 @@ def shear_span(x0, y0, x1, y1, angle_deg):
     return [x0, round(y0 + dy, 2), x1, round(y1 + dy, 2)]
 
 
+def char_weight(ch):
+    """Relative advance width used to lay out a synthetic glyph box."""
+    if ch.isascii():
+        if ch in "il.,:;'|!":
+            return 0.45
+        if ch.isupper() or ch.isdigit():
+            return 0.62
+        return 0.55
+    if ch in "，。、；：（）「」“”":
+        return 1.0
+    return 1.0
+
+
+def glyph_boxes(text, x0, y0, x1, y1, angle_deg=0.0):
+    """Per-character boxes for one line: advances follow char_weight, then the
+    whole box is sheared exactly like the line box so the fixture stays
+    geometrically consistent with the skewed scan."""
+    weights = [char_weight(ch) for ch in text]
+    total = sum(weights) or 1.0
+    span = x1 - x0
+    boxes = []
+    cursor = 0.0
+    for ch, weight in zip(text, weights):
+        left = x0 + span * (cursor / total)
+        cursor += weight
+        right = x0 + span * (cursor / total)
+        boxes.append({"text": ch,
+                      "bbox": shear_span(round(left, 2), y0, round(right, 2), y1,
+                                         angle_deg)})
+    return boxes
+
+
 def table_spec(y0, x0, col_widths, row_heights, texts, merges=()):
     xs = [x0]
     for w in col_widths:
@@ -489,8 +521,10 @@ def build_pages(spec):
 
         def add(text, y, role, width=None, x0=64.0):
             box = line(text, y, x0=x0, width=width)["bbox"]
-            lines.append({"text": text,
-                          "bbox": shear_span(box[0], box[1], box[2], box[3], angle)})
+            sheared = shear_span(box[0], box[1], box[2], box[3], angle)
+            lines.append({"text": text, "bbox": sheared,
+                          "chars": glyph_boxes(text, box[0], box[1], box[2],
+                                               box[3], angle)})
             page_roles.append({"text": text, "role": role})
 
         if page_spec.get("header"):
@@ -592,9 +626,13 @@ def replay(pages, roles, spec):
                 parts.append(NEWLINE)
                 boxes.append((page_no, bbox))
             kept.append(text)
+            glyphs = item.get("chars") or []
             for pos in range(len(text)):
                 parts.append(text[pos])
-                boxes.append((page_no, char_box(bbox, pos, len(text))))
+                if len(glyphs) == len(text):
+                    boxes.append((page_no, glyphs[pos]["bbox"]))
+                else:
+                    boxes.append((page_no, char_box(bbox, pos, len(text))))
             prev_text = text
             first_kept = False
     return "".join(parts), boxes, kept, removed

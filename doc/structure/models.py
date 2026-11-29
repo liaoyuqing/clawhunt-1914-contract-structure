@@ -75,13 +75,40 @@ class BBox:
 
 
 @dataclass
-class OcrLine:
+class OcrChar:
+    """Optional glyph-level box, when the OCR stage provides one per character."""
+
     text: str
     bbox: BBox
 
     @classmethod
-    def from_dict(cls, data: Mapping[str, Any]) -> "OcrLine":
+    def from_dict(cls, data: Mapping[str, Any]) -> "OcrChar":
+        if "bbox" not in data:
+            raise ValueError("char entry needs bbox: %r" % (data,))
         return cls(str(data.get("text", "")), BBox.from_any(data["bbox"]))
+
+
+@dataclass
+class OcrLine:
+    text: str
+    bbox: BBox
+    chars: list = field(default_factory=list)
+
+    @classmethod
+    def from_dict(cls, data: Mapping[str, Any]) -> "OcrLine":
+        if "bbox" not in data:
+            raise ValueError("line entry needs bbox: %r" % (data,))
+        text = str(data.get("text", ""))
+        chars = [OcrChar.from_dict(c) for c in data.get("chars") or []]
+        return cls(text, BBox.from_any(data["bbox"]), chars)
+
+    def glyph_boxes(self) -> Optional[list]:
+        """Glyph boxes aligned with the text when the OCR stage supplied them."""
+        if len(self.chars) != len(self.text) or not self.chars:
+            return None
+        if "".join(c.text for c in self.chars) != self.text:
+            return None
+        return [c.bbox for c in self.chars]
 
 
 @dataclass
@@ -122,17 +149,33 @@ class OcrPage:
     tables: list = field(default_factory=list)
 
     @classmethod
-    def from_dict(cls, data: Mapping[str, Any]) -> "OcrPage":
+    def from_dict(cls, data: Any) -> "OcrPage":
+        """Parse one OCR page. Malformed input raises ValueError with the field name."""
+        if not isinstance(data, Mapping):
+            raise ValueError("page must be an object, got %s" % type(data).__name__)
+        if "page_no" not in data:
+            raise ValueError("page entry needs page_no")
         width = data.get("width", data.get("page_width"))
         height = data.get("height", data.get("page_height"))
         if width is None or height is None:
-            raise ValueError("page needs width and height")
+            raise ValueError("page %r needs width and height" % (data.get("page_no"),))
+        if float(width) <= 0 or float(height) <= 0:
+            raise ValueError("page %r needs a positive width and height"
+                             % (data.get("page_no"),))
+        raw_lines = data.get("lines") or []
+        raw_tables = data.get("tables") or []
+        if not isinstance(raw_lines, list):
+            raise ValueError("page %r lines must be a list"
+                             % (data.get("page_no"),))
+        if not isinstance(raw_tables, list):
+            raise ValueError("page %r tables must be a list"
+                             % (data.get("page_no"),))
         return cls(
             page_no=int(data["page_no"]),
             width=float(width),
             height=float(height),
-            lines=[OcrLine.from_dict(x) for x in data.get("lines", [])],
-            tables=[OcrTable.from_dict(x) for x in data.get("tables", [])],
+            lines=[OcrLine.from_dict(x) for x in raw_lines],
+            tables=[OcrTable.from_dict(x) for x in raw_tables],
         )
 
 
