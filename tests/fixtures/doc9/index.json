@@ -1,0 +1,52 @@
+{
+ "fixtures": [
+  {
+   "id": "contract-01-article",
+   "title": "服务合同（第一条 / 第N条）",
+   "pages": 3,
+   "clauses": 7,
+   "chars": 471,
+   "tables": 0
+  },
+  {
+   "id": "contract-02-cn-item",
+   "title": "物资采购合同（一、二、编号；页脚；只出现 1 页的附件页眉）",
+   "pages": 4,
+   "clauses": 6,
+   "chars": 358,
+   "tables": 0
+  },
+  {
+   "id": "contract-03-dotted",
+   "title": "运营服务协议（1. / 1.1 / 1.1.1 编号 + 付款节点表）",
+   "pages": 3,
+   "clauses": 11,
+   "chars": 349,
+   "tables": 1
+  },
+  {
+   "id": "contract-04-skew-article",
+   "title": "数据委托处理协议（Article N + （一）（二）；三页分别倾斜 1.2 / 0.8 / -1.6 度）",
+   "pages": 3,
+   "clauses": 6,
+   "chars": 260,
+   "tables": 0
+  },
+  {
+   "id": "contract-05-payment-table",
+   "title": "付款协议（4 行 3 列含合并单元格付款表；页脚满 6 页；页眉只 1 页；机密页眉 2 页）",
+   "pages": 6,
+   "clauses": 7,
+   "chars": 300,
+   "tables": 2
+  },
+  {
+   "id": "contract-06-skew-mixed",
+   "title": "保洁服务协议（一、/（一）混用；三页分别倾斜 -2.0 / -1.4 / -2.6 度；页码 - N -）",
+   "pages": 3,
+   "clauses": 6,
+   "chars": 215,
+   "tables": 0
+  }
+ ]
+}

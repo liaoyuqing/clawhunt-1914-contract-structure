@@ -1,0 +1,11 @@
+fixture | AC1_seq | AC1_heading | AC1_count | AC2_text | AC2_absent | AC2_removed | AC3_len | AC3_equal | AC3_samples | AC3_n | AC4_count | AC4_grid
+contract-01-article | PASS | PASS | 7/7 | PASS | PASS | 6/6 | 471/471 | PASS | PASS | 50 | 0/0 | PASS
+contract-02-cn-item | PASS | PASS | 6/6 | PASS | PASS | 12/12 | 358/358 | PASS | PASS | 50 | 0/0 | PASS
+contract-03-dotted | PASS | PASS | 11/11 | PASS | PASS | 6/6 | 349/349 | PASS | PASS | 50 | 1/1 | PASS
+contract-04-skew-article | PASS | PASS | 6/6 | PASS | PASS | 6/6 | 260/260 | PASS | PASS | 50 | 0/0 | PASS
+contract-05-payment-table | PASS | PASS | 7/7 | PASS | PASS | 17/17 | 300/300 | PASS | PASS | 50 | 2/2 | PASS
+contract-06-skew-mixed | PASS | PASS | 6/6 | PASS | PASS | 6/6 | 215/215 | PASS | PASS | 50 | 0/0 | PASS
+
+all_checks=PASS
+fixtures=6 clauses=43 chars=1953 tables=3
+AC1=filed clause_no sequence equals the authored sequence for all 6 fixtures; AC2=no removed line survives, full_text equals the authored text; AC3=len(char_map)==len(full_text) and 50 sampled characters per fixture match page+bbox; AC4=every table grid equals the authored 2-D array.
