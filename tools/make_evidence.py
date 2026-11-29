@@ -118,7 +118,8 @@ def main():
     per_file = {}
     for name in ("test_clauses.py", "test_header_footer.py", "test_char_map.py",
                  "test_tables.py", "test_inputs.py", "test_merge.py",
-                 "test_properties.py", "test_contract_structure.py"):
+                 "test_properties.py", "test_contract_structure.py",
+                 "test_example.py"):
         one = run([sys.executable, "-m", "pytest", os.path.join("tests", name), "-q"])
         per_file[name] = (one.returncode, one.stdout.strip().splitlines()[-1]
                           if one.stdout.strip() else one.stderr.strip()[-200:])

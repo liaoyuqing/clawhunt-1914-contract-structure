@@ -25,6 +25,7 @@ build_structure(pages: list[OcrPage]) -> ContractStructure
 ```
 python -m pytest -q            # 全量用例
 python -m pytest tests/test_clauses.py -q
+python examples/minimal_selfcheck.py   # 零依赖自检，打印 AC1-AC4 PASS
 python tools/make_fixtures.py  # 重新生成 6 份夹具与期望（可选）
 ```
 
@@ -138,7 +139,18 @@ tests/fixtures/doc9/        6 份虚构合同的 OcrPage 与期望输出 JSON
 tests/                      pytest 用例（AC1–AC4、输入契约与反向对照）
 docs/checks/                实测日志
 tools/make_fixtures.py      夹具与期望生成脚本
+tools/make_evidence.py      生成 docs/checks/ 下的实测日志
+examples/minimal_selfcheck.py  零依赖自检脚本（不 import 本模块，独立复述四条规则）
 ```
+
+快速自检（不需要安装任何东西，也不依赖本包）：
+
+```
+python examples/minimal_selfcheck.py
+```
+
+它用约 100 行独立代码重建一个两页小样本，逐条断言 AC1–AC4 并打印 4 行 PASS；
+`tests/test_example.py` 会以子进程运行它，确保脚本本身可执行且确实没有 import 本模块。
 
 ## 对接点
 

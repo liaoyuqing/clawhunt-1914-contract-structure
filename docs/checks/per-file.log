@@ -1,9 +1,10 @@
 file | exit_code | summary
-test_clauses.py | 0 | 42 passed in 0.12s
-test_header_footer.py | 0 | 53 passed in 0.16s
-test_char_map.py | 0 | 39 passed in 0.15s
+test_clauses.py | 0 | 42 passed in 0.09s
+test_header_footer.py | 0 | 53 passed in 0.12s
+test_char_map.py | 0 | 39 passed in 0.12s
 test_tables.py | 0 | 12 passed in 0.08s
 test_inputs.py | 0 | 13 passed in 0.02s
-test_merge.py | 0 | 15 passed in 0.08s
-test_properties.py | 0 | 36 passed in 0.14s
-test_contract_structure.py | 0 | 16 passed in 0.13s
+test_merge.py | 0 | 15 passed in 0.07s
+test_properties.py | 0 | 36 passed in 0.11s
+test_contract_structure.py | 0 | 16 passed in 0.11s
+test_example.py | 0 | 2 passed in 0.09s
