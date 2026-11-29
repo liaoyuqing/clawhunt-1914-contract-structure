@@ -2,3 +2,5 @@ __pycache__/
 *.pyc
 .pytest_cache/
 .venv/
+REQUIREMENT.md
+tools/_gh_*.py
